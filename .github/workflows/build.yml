@@ -1,0 +1,27 @@
+name: Build OBSIDIAN OS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install platformio==6.2.0
+      - name: HEX unit test
+        run: g++ -std=c++11 -Iinclude tests/hex_test.cpp -o /tmp/hex-test && /tmp/hex-test
+      - name: Compile
+        run: pio run -e t_embed_cc1101
+      - name: Package verified build
+        run: python scripts/package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OBSIDIAN-OS-v0.1.0
+          path: artifacts/
+          if-no-files-found: error
