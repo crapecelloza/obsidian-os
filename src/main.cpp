@@ -51,7 +51,7 @@ String events[10]; uint8_t eventPos=0,eventCount=0;
 String note;
 bool dirty=true;
 uint8_t encPrev=0; int encSum=0;
-struct Key {int pin; bool raw=true, stable=true; uint32_t changed=0; bool press(){bool n=digitalRead(pin);uint32_t now=millis();if(n!=raw){raw=n;changed=now;}if(n!=stable&&now-changed>=30){stable=n;return !n;}return false;}};
+struct Key {explicit Key(int p):pin(p){} int pin; bool raw=true, stable=true; uint32_t changed=0; bool press(){bool n=digitalRead(pin);uint32_t now=millis();if(n!=raw){raw=n;changed=now;}if(n!=stable&&now-changed>=30){stable=n;return !n;}return false;}};
 Key enter{Board::EncKey}, back{Board::BackKey};
 
 void appendEvent(const String& s){events[eventPos]=s;eventPos=(eventPos+1)%10;if(eventCount<10)eventCount++;Serial.println(s);}
